@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Extended Task Manager with categories, filters, and Supabase REST API.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://ymfkeqgejugoyseqtrwr.supabase.co; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+  <title>Task Manager Extended</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c2130;
+      --muted: #667085;
+      --line: #d8deea;
+      --paper: #ffffff;
+      --wash: #f4f7fb;
+      --brand: #5a43d6;
+      --brand-dark: #4430b7;
+      --brand-soft: #eef2ff;
+      --done: #1f7a4c;
+      --done-soft: #e9f7ef;
+      --danger: #b42318;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: linear-gradient(135deg, #eef2ff 0%, var(--wash) 48%, #fdf6ff 100%);
+    }
+
+    main {
+      width: min(860px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 44px 0 72px;
+      display: grid;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.9rem, 5vw, 2.85rem);
+      letter-spacing: -0.04em;
+    }
+
+    header p { margin: 0; color: var(--muted); }
+
+    nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+
+    .nav-link:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .panel {
+      padding: 22px 24px;
+      border: 1px solid rgba(216, 222, 234, 0.9);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 20px 50px rgba(34, 31, 80, 0.08);
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      letter-spacing: -0.01em;
+    }
+
+    .category-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .category-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .category-pill small {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .task-form-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1.4fr 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: var(--paper);
+      font: inherit;
+    }
+
+    input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(90, 67, 214, 0.25);
+      outline-offset: 2px;
+    }
+
+    button {
+      min-height: 44px;
+      padding: 9px 16px;
+      border: 0;
+      border-radius: 10px;
+      color: var(--ink);
+      background: #edf0f6;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { filter: brightness(0.96); }
+    button:disabled { cursor: wait; opacity: 0.65; }
+    .primary { color: white; background: var(--brand); }
+    .primary:hover { background: var(--brand-dark); }
+    .danger { color: var(--danger); background: #fff0ee; }
+
+    .status {
+      min-height: 24px;
+      margin: 14px 0 10px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .status.error { color: var(--danger); font-weight: 600; }
+
+    #task-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .task-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: start;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+    }
+
+    .task-item h3 { margin: 0 0 4px; font-size: 1rem; }
+    .task-item p { margin: 0; color: var(--muted); line-height: 1.45; }
+    .task-item.completed h3 { text-decoration: line-through; color: var(--muted); }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-category {
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+
+    .badge-status {
+      background: #f2f4f7;
+      color: var(--muted);
+    }
+
+    .task-item.completed .badge-status {
+      background: var(--done-soft);
+      color: var(--done);
+    }
+
+    .task-actions { display: flex; gap: 8px; }
+    .toggle { min-width: 44px; padding: 0; font-size: 1.15rem; }
+    .empty { padding: 24px 0 8px; text-align: center; color: var(--muted); }
+
+    @media (max-width: 720px) {
+      main { padding-top: 28px; }
+      .category-row, .task-form-grid, .filter-bar { grid-template-columns: 1fr; }
+      .task-item { grid-template-columns: auto 1fr; }
+      .task-actions { grid-column: 2; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Task Manager Extended</h1>
+        <p>Vistula student ID: <strong id="student-id">79841</strong></p>
+      </div>
+      <nav aria-label="Secondary pages">
+        <a id="statistics-link" class="nav-link" href="statistics.html">Statistics</a>
+        <a id="info-link" class="nav-link" href="info.json">App Info (JSON)</a>
+      </nav>
+    </header>
+
+    <section class="panel" aria-labelledby="categories-heading">
+      <h2 id="categories-heading">Categories</h2>
+      <form id="category-form" class="category-row">
+        <label>
+          New category name
+          <input id="category-name" name="name" maxlength="60" placeholder="e.g. Hobby" required autocomplete="off">
+        </label>
+        <button id="category-submit" class="primary" type="submit">Add category</button>
+      </form>
+      <ul id="category-list" class="category-pills" aria-label="Available categories"></ul>
+    </section>
+
+    <section class="panel" aria-labelledby="task-form-title">
+      <h2 id="task-form-title">Add a task</h2>
+      <form id="task-form">
+        <div class="task-form-grid">
+          <label>
+            Title
+            <input id="task-title" name="title" maxlength="120" required autocomplete="off">
+          </label>
+          <label>
+            Description (optional)
+            <input id="task-description" name="description" maxlength="500" autocomplete="off">
+          </label>
+          <label>
+            Category
+            <select id="task-category" name="category_id" required></select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button id="task-submit" class="primary" type="submit">Add task</button>
+          <button id="task-cancel" type="button" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="tasks-heading">
+      <h2 id="tasks-heading">Tasks</h2>
+      <div class="filter-bar">
+        <label>
+          Filter by category
+          <select id="filter-category">
+            <option value="all">All categories</option>
+          </select>
+        </label>
+        <label>
+          Filter by status
+          <select id="filter-status">
+            <option value="all">All statuses</option>
+            <option value="false">Incomplete</option>
+            <option value="true">Completed</option>
+          </select>
+        </label>
+        <button id="clear-filters" type="button">Reset filters</button>
+      </div>
+
+      <p id="status-message" class="status" role="status" aria-live="polite">Loading categories and tasks…</p>
+      <ul id="task-list" aria-label="Tasks"></ul>
+    </section>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
