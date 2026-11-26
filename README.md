@@ -75,7 +75,7 @@ PATCH /tasks?id=eq.1
 ## Collaboration Pull Requests
 
 - Contribution by partner (`79822`) in this repository (`statistics.html`): _pending partner Pull Request_
-- Contribution by student `79841` in partner repository (`vistula-team-project-79822/vistula-task-manager-extended`): _pending partner collaborator invite_
+- Contribution by student `79841` in partner repository (`vistula-team-project-79822/vistula-task-manager-extended`): [Pull Request #1](https://github.com/vistula-team-project-79822/vistula-task-manager-extended/pull/1) (open, awaiting partner review and merge)
 
 ## Files
 
@@ -85,4 +85,3 @@ PATCH /tasks?id=eq.1
 - `info.json` – student ID, application name, and version
 - `database.sql` – DDL, foreign key, RLS policies, and seed data
 - `statistics.html` – dynamic task and category statistics page (contributed via partner PR)
-- `ORAL-ASSESSMENT.md` – walkthrough and practice guide for the individual oral/practical assessment
