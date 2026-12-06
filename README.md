@@ -74,8 +74,8 @@ PATCH /tasks?id=eq.1
 
 ## Collaboration Pull Requests
 
-- Contribution by partner (`79822`) in this repository (`statistics.html`): _pending partner Pull Request_
-- Contribution by student `79841` in partner repository (`vistula-team-project-79822/vistula-task-manager-extended`): [Pull Request #1](https://github.com/vistula-team-project-79822/vistula-task-manager-extended/pull/1) (open, awaiting partner review and merge)
+- Contribution by partner (`79822`) in this repository (`statistics.html`): [Merged Pull Request #1](https://github.com/vistula-team-project-79841/vistula-task-manager-extended/pull/1)
+- Contribution by student `79841` in partner repository (`vistula-team-project-79822/vistula-task-manager-extended`): [Merged Pull Request #1](https://github.com/vistula-team-project-79822/vistula-task-manager-extended/pull/1)
 
 ## Files
 
