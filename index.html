@@ -13,10 +13,10 @@
       --muted: #667085;
       --line: #d8deea;
       --paper: #ffffff;
-      --wash: #f4f7fb;
-      --brand: #5a43d6;
-      --brand-dark: #4430b7;
-      --brand-soft: #eef2ff;
+      --wash: #f8fafc;
+      --brand: #0d9488;
+      --brand-dark: #0f766e;
+      --brand-soft: #ccfbf1;
       --done: #1f7a4c;
       --done-soft: #e9f7ef;
       --danger: #b42318;
@@ -29,7 +29,7 @@
       margin: 0;
       min-height: 100vh;
       color: var(--ink);
-      background: linear-gradient(135deg, #eef2ff 0%, var(--wash) 48%, #fdf6ff 100%);
+      background: linear-gradient(135deg, #ccfbf1 0%, var(--wash) 48%, #e0f2fe 100%);
     }
 
     main {
@@ -220,6 +220,13 @@
       border: 1px solid var(--line);
       border-radius: 14px;
       background: var(--paper);
+    }
+
+    .task-item.completed {
+      order: 1;
+      background: #e6f9f0;
+      border-color: #86d9b1;
+      opacity: 0.8;
     }
 
     .task-item h3 { margin: 0 0 4px; font-size: 1rem; }
