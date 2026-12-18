@@ -179,7 +179,7 @@ async function loadCategories() {
 }
 
 function buildTasksPath() {
-  const params = ['select=*,categories(name)', 'order=id.asc'];
+  const params = ['select=*,categories(name)', 'order=completed.asc,id.asc'];
   const selectedCategory = filterCategorySelect.value;
   const selectedStatus = filterStatusSelect.value;
 

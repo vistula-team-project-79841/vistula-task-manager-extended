@@ -55,8 +55,8 @@ GET /categories?select=*
 POST /categories
 {"name": "Hobby"}
 
-# Retrieve all tasks together with their category names
-GET /tasks?select=*,categories(name)
+# Retrieve tasks with category names, open tasks first and IDs ascending within each group
+GET /tasks?select=*,categories(name)&order=completed.asc,id.asc
 
 # Retrieve tasks belonging to category 1 (e.g., University)
 GET /tasks?category_id=eq.1
